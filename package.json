@@ -30,9 +30,9 @@
     "telemetry:test": "node --test scripts/telemetry.test.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "lefthook": "^2.3.2",
-    "prettier": "^3.10.2",
-    "turbo": "^2.11.14"
+    "@playwright/test": "^1.66.1",
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.17"
   }
 }

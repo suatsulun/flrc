@@ -46,19 +46,17 @@
         its identity hash and deactivates the visitor record. The scheduled daily reset restores a
         synthetic baseline and removes visitor records, edits, and generated jobs from the active
         demo database. It also revokes sessions. The target reset time is midnight in
-        Europe/Istanbul; free-hosting delays may cause a later catch-up reset. Infrastructure logs
-        and provider recovery history may persist beyond the active database reset under each
-        provider's retention practices.
+        Europe/Istanbul; if the server is down then, the reset runs when it returns. Server logs may
+        persist beyond the active database reset until newer entries replace them.
       </p>
       <h2>Service providers and sharing</h2>
       <p>
-        Google handles authentication. Vercel serves the website, Render runs the API and export
-        worker, Neon stores application data, Upstash stores sessions and queued jobs, Cloudflare
-        supplies domain DNS, and GitHub Actions schedules operations. Hosting providers may process
-        technical request information such as IP addresses and timestamps to deliver and secure
-        their services. Google identity data is used for authentication and temporary account
-        continuity, not advertising, sale, or model training. Demo edits are visible to other
-        visitors as described above.
+        Google handles authentication. The website, API, export worker, application data and
+        sessions are all on one server that the maintainer rents from Contabo, and Cloudflare
+        supplies domain DNS. These providers may process technical request information such as IP
+        addresses and timestamps to deliver and secure their services. Google identity data is used
+        for authentication and temporary account continuity, not advertising, sale, or model
+        training. Demo edits are visible to other visitors as described above.
       </p>
       <h2>Your choices and contact</h2>
       <p>
@@ -85,14 +83,15 @@
           Demo içindeki değişiklikler diğer ziyaretçilere açıktır. Gerçek öğrenci bilgisi, imza veya
           özel not girmeyin. Günlük sıfırlama aktif veritabanını kurgusal başlangıç verilerine
           döndürür, ziyaretçileri ve değişiklikleri siler, oturumları sonlandırır. Hedef saat
-          İstanbul saatiyle 00.00'dır; ücretsiz hizmetlerde gecikme yaşanabilir. Sağlayıcı kayıtları
-          ve kurtarma geçmişi daha uzun süre tutulabilir.
+          İstanbul saatiyle 00.00'dır; sunucu o sırada kapalıysa sıfırlama açıldığında yapılır.
+          Sunucu kayıtları, yerlerini yeni kayıtlar alana kadar daha uzun süre tutulabilir.
         </p>
         <p>
-          Google giriş için; Vercel, Render, Neon, Upstash, Cloudflare ve GitHub Actions barındırma
-          ve işletim için kullanılır. Google verileri reklam, satış veya model eğitimi için
-          kullanılmaz. Özel hesap soruları için Google onay ekranında gösterilen destek e-postasına
-          başvurun. <a href="/demo">Demo tanıtımına dönün</a>.
+          Google giriş için kullanılır. Site, API, uygulama verileri ve oturumlar, demoyu işleten
+          kişinin Contabo'dan kiraladığı tek bir sunucudadır; alan adı yönlendirmesini Cloudflare
+          sağlar. Google verileri reklam, satış veya model eğitimi için kullanılmaz. Özel hesap
+          soruları için Google onay ekranında gösterilen destek e-postasına başvurun.
+          <a href="/demo">Demo tanıtımına dönün</a>.
         </p>
       </section>
       <footer>

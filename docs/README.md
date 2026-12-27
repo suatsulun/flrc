@@ -42,15 +42,15 @@ authority: when a document and the code disagree, fix the document in the same c
 
 ## Operations
 
-| Document                                                 | Read it to                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| [Deployment](operations/deployment.md)                   | Release images, deploy a school installation, verify and roll back  |
-| [Self-hosting](operations/self-hosting.md)               | Set up a school server from the published images                    |
-| [Branding](operations/branding.md)                       | Give an installation its own name, logo, colours and report assets  |
-| [Backups and restore](operations/backups-and-restore.md) | Run, check and restore backups, and drill the restore               |
-| [Runbook](operations/runbook.md)                         | Do routine operations: health, logs, jobs, purges, year changes     |
-| [Incident response](operations/incident-response.md)     | Contain and recover from an incident                                |
-| [Public demo](operations/public-demo.md)                 | Operate the hosted demo: baseline, nightly reset, keepalive, limits |
+| Document                                                 | Read it to                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Deployment](operations/deployment.md)                   | Release images, deploy a school installation, verify and roll back |
+| [Self-hosting](operations/self-hosting.md)               | Set up a school server from the published images                   |
+| [Branding](operations/branding.md)                       | Give an installation its own name, logo, colours and report assets |
+| [Backups and restore](operations/backups-and-restore.md) | Run, check and restore backups, and drill the restore              |
+| [Runbook](operations/runbook.md)                         | Do routine operations: health, logs, jobs, purges, year changes    |
+| [Incident response](operations/incident-response.md)     | Contain and recover from an incident                               |
+| [Public demo](operations/public-demo.md)                 | Operate the hosted demo: hosting, baseline, nightly reset, limits  |
 
 ## Security
 

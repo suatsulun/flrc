@@ -20,16 +20,17 @@ from tests.test_security_launch import school_settings
 
 DEMO_DOMAIN = "example-school.k12.tr"
 OPS_TOKEN = "ops-token-Q7w2Vn8Rp4Lm3Kt6Yz9Xc1Hs5Bf0Jd"  # gitleaks:allow
-# Public login is only allowed together with the nightly reset (ADR-052).
+# Public login is only allowed together with the nightly reset (ADR-083).
+LIVE_URL = "postgresql+asyncpg://flrc:flrc@localhost:5432/flrc_demo_test"
+GOLDEN_URL = "postgresql+asyncpg://flrc:flrc@localhost:5432/flrc_demo_test_golden"
 DEMO_VALUES: dict[str, object] = {
     "env": "demo",
     "demo_public_login": True,
     "allowed_google_domain": DEMO_DOMAIN,
     "session_ttl_seconds": 24 * 60 * 60,
-    "neon_api_key": "synthetic-neon-key",
-    "neon_project_id": "synthetic-project",
-    "neon_demo_branch_id": "br-demo",
-    "neon_golden_branch_id": "br-golden",
+    "database_url": LIVE_URL,
+    "database_url_direct": LIVE_URL,
+    "database_url_golden_direct": GOLDEN_URL,
     "ops_token": OPS_TOKEN,
 }
 RAW_SUBJECT = "google-subject-visitor-1"

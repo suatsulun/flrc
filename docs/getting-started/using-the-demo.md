@@ -30,6 +30,6 @@ Use the panel switch in the application navigation to move between the teacher a
 
 ## Reset and availability
 
-The baseline is restored nightly at **00:00 Europe/Istanbul**. Visitor accounts, sessions and edits are removed; sign in again afterwards. A delayed schedule is caught up by the application when it wakes. During a reset, data requests can briefly return unavailable.
+The baseline is restored nightly at **00:00 Europe/Istanbul**. Visitor accounts, sessions and edits are removed; sign in again afterwards. If the server is down at midnight, the reset runs when it returns. During a reset, data requests can briefly return unavailable.
 
-The free API host can sleep. The first sign-in or API request after inactivity can take longer; wait for the host to wake before trying again. A daily visitor cap and operation rate limits can also temporarily block requests. This is an evaluation environment, not persistent storage.
+A daily visitor cap and operation rate limits can temporarily block requests. This is an evaluation environment, not persistent storage.

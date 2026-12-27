@@ -1,10 +1,9 @@
-"""Nightly reset of the shared demo school (ADR-052).
+"""Nightly reset of the shared demo school (ADR-052, ADR-083).
 
-The demo runs on a Neon child branch. A reset restores that branch to the head
-of its pristine parent, drops every server-side session and counter, and
-records the local date so the self-heal loop knows today is done. A GitHub
-schedule asks for the reset at local midnight; the in-process loop catches up
-after a missed run or a cold start.
+A reset replaces the live demo database with a copy of the pristine one on the
+same server, drops every server-side session and counter, and records the
+local date so the loop knows today is done. The in-process loop starts it
+within a minute of local midnight and catches up after downtime.
 """
 
 import asyncio
@@ -14,13 +13,13 @@ import structlog
 from fastapi.responses import JSONResponse
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
-from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from flrc.config import settings
 from flrc.core.redis import client
 from flrc.db import session as db_session
 from flrc.modules.demo import schedule
-from flrc.modules.demo.neon import NeonClient, NeonError
+from flrc.modules.demo.restore import drop_replaced, replace_with_copy
 
 log = structlog.get_logger()
 
@@ -33,8 +32,6 @@ FLUSH_PATTERNS = ("session:*", "user_sessions:*", "demo:visitors:*", "rate_limit
 GATE_EXEMPT_PREFIXES = ("/api/healthz", "/api/ops/", "/api/demo")
 HEAL_INTERVAL_SECONDS = 60
 HEAL_RETRY_SECONDS = 10 * 60
-DATABASE_RETRIES = 10
-DATABASE_RETRY_SECONDS = 3.0
 
 ResetOutcome = Literal["reset", "busy", "failed"]
 
@@ -71,19 +68,19 @@ async def run_reset(*, reason: str) -> ResetOutcome:
     log.info("demo_reset_started", reason=reason)
     try:
         await redis.set(STATE_KEY, "resetting", ex=RESET_TTL_SECONDS)
-        neon = NeonClient(api_key=settings.neon_api_key, project_id=settings.neon_project_id)
-        operations = await neon.reset_branch_from(
-            settings.neon_demo_branch_id, settings.neon_golden_branch_id
+        await replace_with_copy(
+            settings.database_url_direct, settings.database_url_golden_direct.strip()
         )
-        await neon.wait_for_operations(operations)
         await db_session.engine.dispose()
-        await _wait_for_database()
+        # Sessions name users by id, and the fresh copy hands out the same ids
+        # again: end them before anything else can fail.
         await _flush_state(redis)
+        await drop_replaced(settings.database_url_direct)
         await redis.set(LAST_KEY, schedule.local_today().isoformat())
         await redis.delete(ERROR_KEY)
         log.info("demo_reset_finished")
         return "reset"
-    except (NeonError, OSError, RedisError, TimeoutError) as exc:
+    except (SQLAlchemyError, OSError, RedisError) as exc:
         await redis.set(ERROR_KEY, type(exc).__name__)
         log.error("demo_reset_failed", error=type(exc).__name__)
         return "failed"
@@ -114,7 +111,7 @@ async def self_heal_loop() -> None:
 
 
 async def reset_gate_middleware(request, call_next):
-    """Hold data traffic while the branch is being replaced underneath it."""
+    """Hold data traffic while the database is being replaced underneath it."""
     path = request.url.path
     if (
         path.startswith("/api")
@@ -131,22 +128,6 @@ def _text(value: object) -> str | None:
     if value is None:
         return None
     return value.decode() if isinstance(value, bytes) else str(value)
-
-
-async def _wait_for_database() -> None:
-    """The restored branch's compute restarts; wait until it answers again."""
-    for attempt in range(1, DATABASE_RETRIES + 1):
-        try:
-            async with db_session.engine.connect() as connection:
-                await connection.execute(text("SELECT 1"))
-            return
-        except OSError:
-            if attempt == DATABASE_RETRIES:
-                raise
-        except Exception as exc:  # driver-specific connection errors
-            if attempt == DATABASE_RETRIES:
-                raise OSError("database_unavailable") from exc
-        await asyncio.sleep(DATABASE_RETRY_SECONDS)
 
 
 async def _flush_state(redis: Redis) -> None:

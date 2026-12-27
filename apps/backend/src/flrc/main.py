@@ -53,7 +53,7 @@ def _operation_id(route: APIRoute) -> str:
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     del app
-    # The demo catches up on a missed midnight reset as soon as it wakes.
+    # The demo resets itself at midnight and catches up as soon as it starts.
     heal = asyncio.create_task(demo_reset.self_heal_loop()) if demo_reset.enabled() else None
     try:
         yield

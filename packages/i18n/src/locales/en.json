@@ -124,7 +124,6 @@
     "signIn": "Sign in with Google",
     "signingIn": "Opening secure sign-in…",
     "signInBody": "Use your authorized school Google account to continue.",
-    "coldStartNotice": "Outside school hours, the server may take up to a minute to wake.",
     "demoAbout": "About the demo",
     "demoPrivacy": "Privacy policy",
     "demoSignInBody": "Sign in with any Google account. You get a temporary administrator account for up to 24 hours. We keep a temporary account hash, not your Google email or name.",

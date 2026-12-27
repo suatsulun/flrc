@@ -59,15 +59,12 @@ These settings have no field-specific bounds/path validators in `Settings`; repo
 | ---------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
 | `DEMO_PUBLIC_LOGIN`          | `false`           | Allows verified Google identities to obtain temporary demo administrator accounts; only legal in demo mode |
 | `DEMO_VISITOR_LIMIT_PER_DAY` | `500`             | Daily newly admitted visitor limit; must be at least 1 when public login is enabled                        |
-| `NEON_API_KEY`               | empty             | Neon control-plane credential for demo reset                                                               |
-| `NEON_PROJECT_ID`            | empty             | Project containing demo branches                                                                           |
-| `NEON_DEMO_BRANCH_ID`        | empty             | Child branch restored during reset                                                                         |
-| `NEON_GOLDEN_BRANCH_ID`      | empty             | Pristine parent branch used for reset                                                                      |
+| `DATABASE_URL_GOLDEN_DIRECT` | empty             | Pristine demo database copied over the live one at every reset                                             |
 | `DEMO_RESET_TIMEZONE`        | `Europe/Istanbul` | IANA timezone for local-midnight reset                                                                     |
 
-If **any** Neon reset value is set after stripping, all four must be supplied and `ENV=demo`; `DEMO_RESET_TIMEZONE` must resolve as an IANA timezone and `OPS_TOKEN` must meet the 32-character/randomness rules above. Reset is enabled only in demo mode with the full set.
+If `DATABASE_URL_GOLDEN_DIRECT` is set, it must name a **different database on the same server** as `DATABASE_URL_DIRECT`, because the reset replaces the latter; `DATABASE_URL` must name that same live database, and `ENV=demo` is required; `DEMO_RESET_TIMEZONE` must resolve as an IANA timezone and `OPS_TOKEN` must meet the 32-character/randomness rules above. Reset is enabled only in demo mode with that URL.
 
-`DEMO_PUBLIC_LOGIN=true` additionally requires demo mode, all four reset values, nonempty `ALLOWED_GOOGLE_DOMAIN` for the **synthetic** school identity domain, session TTL **900–86400**, and a positive daily visitor limit. Public demo login does not turn the school allowlist into a public registration path. See [public demo operations](../operations/public-demo.md).
+`DEMO_PUBLIC_LOGIN=true` additionally requires demo mode, `DATABASE_URL_GOLDEN_DIRECT`, nonempty `ALLOWED_GOOGLE_DOMAIN` for the **synthetic** school identity domain, session TTL **900–86400**, and a positive daily visitor limit. Public demo login does not turn the school allowlist into a public registration path. See [public demo operations](../operations/public-demo.md).
 
 ## Backups and archives
 

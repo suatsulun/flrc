@@ -22,8 +22,7 @@ Open **[flrc.suatsulun.com/demo](https://flrc.suatsulun.com/demo)** and sign in 
 account. You get a temporary administrator account (up to 24 hours) in a fictional school with four
 years of synthetic classes, students and grades, and you can switch between the admin and teacher
 panels. Everyone shares the same fictional school, and it resets to its original state every night
-at 00:00 (Europe/Istanbul). The demo runs on free hosting, so the first request after a quiet
-period can take up to a minute. Use fictional data only.
+at 00:00 (Europe/Istanbul). Use fictional data only.
 
 What to try and how the demo handles your data:
 [docs/getting-started/using-the-demo.md](docs/getting-started/using-the-demo.md).

@@ -2,7 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "branding"
-  - "infra/vercel"
+  - "infra/demo"
 allowBuilds:
   lefthook: false
 overrides:

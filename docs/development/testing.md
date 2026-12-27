@@ -10,7 +10,7 @@ Backend tests use pytest, dependency overrides, in-process ASGI clients, and syn
 
 ## Backend: fixed, shared disposable database
 
-`apps/backend/tests/conftest.py` hardcodes `postgresql+asyncpg://flrc:flrc@localhost:5432/flrc_test`. It applies Alembic migrations at session start and deletes table contents between tests. Migration tests also downgrade to base. Changing application `DATABASE_URL` does **not** redirect these fixtures. Never run this suite against a school database or concurrently with another pytest session.
+`apps/backend/tests/conftest.py` hardcodes `postgresql+asyncpg://flrc:flrc@localhost:5432/flrc_test`. It applies Alembic migrations at session start and deletes table contents between tests. Migration tests also downgrade to base. Changing application `DATABASE_URL` does **not** redirect these fixtures. The demo-reset tests also create and drop databases named `flrc_demo_test*` on that server. Never run this suite against a school database or concurrently with another pytest session.
 
 From the root, start services and create the database once:
 
@@ -118,4 +118,4 @@ Source: `.github/workflows/ci.yml` and `security.yml`. These are workflow check 
 | CodeQL (language)              | Security-extended JavaScript/TypeScript and Python analysis when repository visibility/GHAS permits                                                              |
 | Dependency review              | On eligible PRs, rejects moderate-or-higher runtime dependency vulnerabilities                                                                                   |
 
-Release, keepalive, demo-reset, and dependency auto-merge workflows are operational automation, not replacements for contribution checks. See [deployment](../operations/deployment.md) and [public demo](../operations/public-demo.md).
+Release and dependency auto-merge workflows are operational automation, not replacements for contribution checks. See [deployment](../operations/deployment.md) and [public demo](../operations/public-demo.md).

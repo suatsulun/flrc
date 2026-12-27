@@ -25,7 +25,6 @@ SENSITIVE_KEYS = {
     "x-flrc-gateway",
     "x-e2e-secret",
     "x-ops-token",
-    "neon_api_key",
     "backup_age_identity",
     "gdrive_service_account_json",
     "gateway_secret",

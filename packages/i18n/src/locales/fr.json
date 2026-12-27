@@ -124,7 +124,6 @@
     "signIn": "Se connecter avec Google",
     "signingIn": "Ouverture de la connexion sécurisée…",
     "signInBody": "Utilisez votre compte Google scolaire autorisé pour continuer.",
-    "coldStartNotice": "En dehors des heures de cours, le serveur peut mettre jusqu’à une minute à démarrer.",
     "demoAbout": "À propos de la démo",
     "demoPrivacy": "Politique de confidentialité",
     "demoSignInBody": "Connectez-vous avec un compte Google. Vous obtenez un compte administrateur temporaire pour 24 heures au maximum. Nous conservons une empreinte temporaire du compte, pas votre adresse e-mail Google ni votre nom.",

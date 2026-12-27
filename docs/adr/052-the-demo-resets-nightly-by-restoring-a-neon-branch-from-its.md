@@ -2,7 +2,7 @@
 
 [ADR index](README.md)
 
-**Status:** Accepted
+**Status:** Accepted; the Neon restore and the GitHub schedule are superseded by [ADR-083](083-the-public-demo-runs-on-one-server-and-resets-from-a-local.md)
 
 **Date:** 2026-09-09
 

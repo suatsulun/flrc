@@ -1,13 +1,13 @@
 #!/bin/sh
 set -eu
 
-# The free demo has no pre-deploy phase. Apply its pending migrations before
+# The demo has no pre-deploy phase. Apply its pending migrations before
 # accepting requests, using the explicit direct connection instead of a fallback.
 if [ "${ENV:-dev}" = "demo" ]; then
   : "${DATABASE_URL_DIRECT:?Set DATABASE_URL_DIRECT to the demo database}"
   if [ -n "${DATABASE_URL_GOLDEN_DIRECT:-}" ]; then
-    # The pristine parent branch must carry the current schema and the seed:
-    # every nightly reset copies it over the demo branch (ADR-052).
+    # The pristine database must carry the current schema and the seed: every
+    # nightly reset copies it over the live demo database (ADR-083).
     FLRC_MIGRATIONS_URL="$DATABASE_URL_GOLDEN_DIRECT" alembic upgrade head
     DATABASE_URL_DIRECT="$DATABASE_URL_GOLDEN_DIRECT" flrc seed --demo
     FLRC_MIGRATIONS_URL="$DATABASE_URL_DIRECT" alembic upgrade head

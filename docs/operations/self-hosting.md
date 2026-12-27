@@ -49,4 +49,4 @@ Complete [deployment verification](deployment.md#verify-the-deployed-revision), 
 
 `infra/render/render.yaml` is a **school-mode** API/worker blueprint, not demo-ready configuration. `infra/cloudflare/worker.js` routes teacher, `/admin` and `/api` through one public origin and injects `GATEWAY_SECRET`; direct school API data requests must fail. Managed remote PostgreSQL requires TLS and remote Redis authenticated `rediss://`. Keep pooled application and direct migration/backup database URLs separate where the provider requires it.
 
-Do not combine hosting profiles accidentally: the Compose stack already supplies Caddy/TLS/proxy/database/Redis. Vercel assembly and free Render cold starts are documented separately under [Public demo](public-demo.md).
+Do not combine hosting profiles accidentally: the Compose stack already supplies Caddy/TLS/proxy/database/Redis. The demo's own Compose stack is documented separately under [Public demo](public-demo.md).

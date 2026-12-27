@@ -18,6 +18,12 @@ def _is_local_service(hostname: str | None) -> bool:
     return hostname in _LOCAL_SERVICE_HOSTS
 
 
+def _database_location(url: str) -> tuple[tuple[str | None, int], str]:
+    """The PostgreSQL server a URL points at, and the database name on it."""
+    parts = urlsplit(url)
+    return (parts.hostname, parts.port or 5432), parts.path.strip("/")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     env: str = "dev"
@@ -56,12 +62,9 @@ class Settings(BaseSettings):
     # with ENV=demo and refused at startup everywhere else.
     demo_public_login: bool = False
     demo_visitor_limit_per_day: int = 500
-    # Nightly demo reset (ADR-052): the demo runs on a Neon child branch that
-    # is restored from its pristine parent every local midnight.
-    neon_api_key: str = ""
-    neon_project_id: str = ""
-    neon_demo_branch_id: str = ""
-    neon_golden_branch_id: str = ""
+    # Nightly demo reset (ADR-083): every local midnight the live demo database
+    # is replaced by a copy of this pristine one on the same server.
+    database_url_golden_direct: str = ""
     demo_reset_timezone: str = "Europe/Istanbul"
     # School backups (ADR-056): nightly age-encrypted dumps to the school's
     # Shared Drive, a monthly restore test, and academic-year archives.
@@ -82,15 +85,7 @@ class Settings(BaseSettings):
         return self.env == "demo" and self.demo_public_login
 
     def demo_reset_enabled(self) -> bool:
-        return self.env == "demo" and all(self._neon_settings().values())
-
-    def _neon_settings(self) -> dict[str, str]:
-        return {
-            "NEON_API_KEY": self.neon_api_key.strip(),
-            "NEON_PROJECT_ID": self.neon_project_id.strip(),
-            "NEON_DEMO_BRANCH_ID": self.neon_demo_branch_id.strip(),
-            "NEON_GOLDEN_BRANCH_ID": self.neon_golden_branch_id.strip(),
-        }
+        return self.env == "demo" and bool(self.database_url_golden_direct.strip())
 
     def validate_security_configuration(self) -> None:
         """Refuse to boot with a weakened security boundary."""
@@ -176,13 +171,25 @@ class Settings(BaseSettings):
 
     def _validate_demo_configuration(self) -> None:
         errors: list[str] = []
-        neon = self._neon_settings()
-        if any(neon.values()):
+        golden = self.database_url_golden_direct.strip()
+        if golden:
             if self.env != "demo":
-                errors.append("NEON_* demo reset settings require ENV=demo")
-            missing = [name for name, value in neon.items() if not value]
-            if missing:
-                errors.append("incomplete demo reset settings: set " + ", ".join(missing))
+                errors.append("DATABASE_URL_GOLDEN_DIRECT requires ENV=demo")
+            # The reset replaces whatever DATABASE_URL_DIRECT names: that must be
+            # the database visitors use, and never the pristine one.
+            server, live = _database_location(self.database_url_direct)
+            golden_server, pristine = _database_location(golden)
+            if _database_location(self.database_url) != (server, live):
+                errors.append("DATABASE_URL and DATABASE_URL_DIRECT must name the same database")
+            if (
+                golden_server != server
+                or not live
+                or pristine in {"", live, f"{live}_next", f"{live}_previous"}
+            ):
+                errors.append(
+                    "DATABASE_URL_GOLDEN_DIRECT must be a different database on the same "
+                    "server as DATABASE_URL_DIRECT, not named like its _next or _previous copy"
+                )
             try:
                 ZoneInfo(self.demo_reset_timezone)
             except (ZoneInfoNotFoundError, ValueError):
@@ -199,10 +206,9 @@ class Settings(BaseSettings):
             return
         if self.env != "demo":
             errors.append("DEMO_PUBLIC_LOGIN requires ENV=demo")
-        if not all(neon.values()):
+        if not golden:
             errors.append(
-                "DEMO_PUBLIC_LOGIN requires the nightly reset: set NEON_API_KEY, "
-                "NEON_PROJECT_ID, NEON_DEMO_BRANCH_ID, and NEON_GOLDEN_BRANCH_ID"
+                "DEMO_PUBLIC_LOGIN requires the nightly reset: set DATABASE_URL_GOLDEN_DIRECT"
             )
         if not self.allowed_google_domain.strip():
             errors.append("ALLOWED_GOOGLE_DOMAIN must name the synthetic demo school domain")

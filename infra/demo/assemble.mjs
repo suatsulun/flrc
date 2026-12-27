@@ -1,5 +1,5 @@
 /**
- * Assemble the public demo web tier (ADR-064).
+ * Assemble the public demo web tier (ADR-083).
  *
  * The teacher build lands at the site root and the admin build under /admin,
  * the same layout the school Caddy image serves. Turborepo builds both apps

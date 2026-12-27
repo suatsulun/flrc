@@ -2,7 +2,7 @@
 
 [ADR index](README.md)
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-083](083-the-public-demo-runs-on-one-server-and-resets-from-a-local.md); the assembled layout stays
 
 **Date:** 2026-09-11
 

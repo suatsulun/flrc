@@ -1,0 +1,151 @@
+# The public demo on one server (ADR-083). No port is published: the server's
+# own reverse proxy joins the external `web` network, terminates TLS and sends
+# the demo's hostname to `flrc-demo-web:80`.
+#
+# Secrets live only in `.env` next to this file (see .env.example).
+
+name: flrc-demo
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-backend: &backend
+  image: flrc-demo-backend
+  logging: *logging
+  restart: unless-stopped
+
+x-backend-env: &backend-env
+  ENV: demo
+  DATABASE_URL: postgresql+asyncpg://flrc:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/flrc
+  DATABASE_URL_DIRECT: postgresql+asyncpg://flrc:${POSTGRES_PASSWORD}@postgres:5432/flrc
+  REDIS_URL: redis://redis:6379/0
+  # Domain of the generated visitor accounts; nobody receives mail there.
+  ALLOWED_GOOGLE_DOMAIN: example-school.k12.tr
+  REPORT_RENDER_WORKERS: "2"
+
+services:
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/demo/Dockerfile
+    image: flrc-demo-web
+    container_name: flrc-demo-web
+    networks: [default, web]
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 256m
+
+  # Migrates and seeds the pristine database, migrates the live one, then serves.
+  # Its loop replaces the live database with a fresh copy every midnight.
+  api:
+    <<: *backend
+    build: ../../apps/backend
+    container_name: flrc-demo-api
+    environment:
+      <<: *backend-env
+      DATABASE_URL_GOLDEN_DIRECT: postgresql+asyncpg://flrc:${POSTGRES_PASSWORD}@postgres:5432/flrc_golden
+      DEMO_PUBLIC_LOGIN: "true"
+      SESSION_TTL_SECONDS: "86400"
+      FRONTEND_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN in .env}
+      ADMIN_ORIGIN: ${PUBLIC_ORIGIN}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in .env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      OPS_TOKEN: ${OPS_TOKEN:?set OPS_TOKEN in .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request as u; u.urlopen('http://localhost:8000/api/healthz', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      # A fresh installation seeds four school years first.
+      start_period: 5m
+      start_interval: 2s
+    mem_limit: 2g
+
+  worker:
+    <<: *backend
+    command: ["./bin/start-worker-web.sh"]
+    environment:
+      <<: *backend-env
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request as u; u.urlopen('http://localhost:10000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    mem_limit: 1g
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: flrc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: flrc
+    configs:
+      - source: golden-database
+        target: /docker-entrypoint-initdb.d/golden.sql
+    volumes:
+      # PostgreSQL 18 keeps its data below /var/lib/postgresql (ADR-020).
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: the first start's initialisation phase listens only on the socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U flrc -d flrc_golden"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 1g
+
+  redis:
+    image: redis:8-alpine
+    # Sessions, queued jobs and the last reset date survive a restart.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 256m
+
+configs:
+  golden-database:
+    content: CREATE DATABASE flrc_golden;
+
+networks:
+  web:
+    external: true
+
+volumes:
+  pgdata:
+  redisdata:

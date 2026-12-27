@@ -124,7 +124,6 @@
     "signIn": "Mit Google anmelden",
     "signingIn": "Sichere Anmeldung wird geöffnet…",
     "signInBody": "Verwenden Sie Ihr freigegebenes schulisches Google-Konto.",
-    "coldStartNotice": "Außerhalb der Schulzeiten kann der Start des Servers bis zu einer Minute dauern.",
     "demoAbout": "Über die Demo",
     "demoPrivacy": "Datenschutzerklärung",
     "demoSignInBody": "Melden Sie sich mit einem beliebigen Google-Konto an. Sie erhalten für höchstens 24 Stunden ein vorübergehendes Verwaltungskonto. Wir speichern einen vorübergehenden Konto-Hash, nicht Ihre Google-E-Mail-Adresse oder Ihren Namen.",

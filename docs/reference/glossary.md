@@ -74,7 +74,7 @@ The 1–3 labels above are the Turkish UI's shared labels; printed reports also 
 | Report set                         | Eligible collection for one report kind/semester; direct for one class, background `report_set` for larger selections                                                    |
 | Combined / per class / per student | Packaging values `combined`, `per_class`, `per_student`; one PDF or ZIP(s) of class/student PDFs                                                                         |
 | Job                                | Durable `JobRun` state/output; Redis is its queue, not its status database                                                                                               |
-| Golden baseline                    | Pristine seeded demo parent branch (`NEON_GOLDEN_BRANCH_ID`) used to restore the mutable public-demo branch; not real school data or a backup of the school              |
+| Golden baseline                    | Pristine seeded demo database (`DATABASE_URL_GOLDEN_DIRECT`) copied over the mutable public-demo database; not real school data or a backup of the school                |
 | Demo visitor                       | Pseudonymous temporary admin/coordinator linked by keyed Google-subject hash in `DemoVisitor`; shared synthetic school, not a separate visitor tenant                    |
 | Rollover                           | Year-close creation of next setup year's eligible structure/placements; never a copy of grade values/history                                                             |
 | Same-origin proxy                  | Browser uses its own `/api/*`; gateway forwards to FastAPI while keeping host-only cookies first-party                                                                   |

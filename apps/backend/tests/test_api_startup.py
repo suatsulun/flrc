@@ -65,7 +65,7 @@ def test_demo_migrates_its_explicit_database_before_starting(tmp_path: Path) -> 
     ]
 
 
-def test_demo_prepares_the_golden_branch_before_its_own(tmp_path: Path) -> None:
+def test_demo_prepares_the_golden_database_before_its_own(tmp_path: Path) -> None:
     result, commands = run_startup(
         tmp_path,
         ENV="demo",

@@ -57,11 +57,15 @@ jobs:
           uv export --frozen --no-dev --no-emit-project --format requirements-txt
           --output-file "$RUNNER_TEMP/flrc-requirements.txt"
 
+      # CVE-2026-137940: Pillow's ImageMath can crash on a crafted expression. No
+      # release fixes it yet. FLRC, WeasyPrint and pikepdf never call ImageMath.
+      # Remove both exceptions once Pillow publishes a fix.
       - name: Audit production Python dependencies
         run: >-
           uvx --from pip-audit==2.10.1 pip-audit
           -r "$RUNNER_TEMP/flrc-requirements.txt"
           --no-deps --disable-pip --progress-spinner off
+          --ignore-vuln CVE-2026-137940
 
       # OSV also covers GitHub advisories that may not yet appear in PyPI's feed.
       - name: Audit production Python dependencies against OSV
@@ -69,6 +73,7 @@ jobs:
           uvx --from pip-audit==2.10.1 pip-audit
           -r "$RUNNER_TEMP/flrc-requirements.txt"
           --no-deps --disable-pip --progress-spinner off --vulnerability-service osv
+          --ignore-vuln CVE-2026-137940
 
   codeql:
     name: CodeQL (${{ matrix.language }})

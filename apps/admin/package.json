@@ -20,7 +20,7 @@
     "@flrc/branding": "workspace:*",
     "@flrc/i18n": "workspace:*",
     "@flrc/ui": "workspace:*",
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
     "@hookform/resolvers": "^6.0.0",
     "@sentry/react": "^11.28.0",
     "@tailwindcss/vite": "^4.3.5",
